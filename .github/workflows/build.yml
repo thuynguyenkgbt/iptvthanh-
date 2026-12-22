@@ -493,7 +493,7 @@ jobs:
                         val keyJson = "{\"keys\":[{\"kty\":\"oct\",\"k\":\"$b64K\",\"kid\":\"$b64Kid\"}],\"type\":\"temporary\"}".toByteArray()
                         val drmCb = androidx.media3.exoplayer.drm.LocalMediaDrmCallback(keyJson)
                         val drmMgr = androidx.media3.exoplayer.drm.DefaultDrmSessionManager.Builder().setUuidAndExoMediaDrmProvider(C.CLEARKEY_UUID, androidx.media3.exoplayer.drm.FrameworkMediaDrm.DEFAULT_PROVIDER).build(drmCb)
-                         val item = MediaItem.Builder().setUri(c.url).setMimeType("application/dash+xml").setDrmConfiguration(MediaItem.DrmConfiguration.Builder(C.CLEARKEY_UUID).build()).build()
+                         val item = MediaItem.Builder().setUri(c.url).setMimeType("application/dash+xml").build()
                          val msf = DefaultMediaSourceFactory(http)
                         msf.setDrmSessionManagerProvider { drmMgr }
                         p.setMediaSource(msf.createMediaSource(item))
