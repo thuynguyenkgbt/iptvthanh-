@@ -210,7 +210,7 @@ jobs:
               private var grp = "Tất cả"
               private var q = ""
               private var cur = 0
-              private var mode = 0
+              private var mode = 2
               private var player: ExoPlayer? = null
               private lateinit var listBox: LinearLayout
               private lateinit var chips: LinearLayout
@@ -289,6 +289,7 @@ jobs:
                   box.visibility = View.GONE
                   pv = PlayerView(this)
                   pv.useController = true
+                  pv.resizeMode = modes[mode]
                   box.addView(pv, FrameLayout.LayoutParams(mp, mp))
                   val bar = LinearLayout(this)
                   bar.gravity = Gravity.CENTER_VERTICAL
@@ -300,7 +301,7 @@ jobs:
                   bar.addView(titleTv, LinearLayout.LayoutParams(0, wc, 1f))
                   bar.addView(btn("⏮") { if (shown.isNotEmpty()) play((cur - 1 + shown.size) % shown.size) })
                   bar.addView(btn("⏭") { if (shown.isNotEmpty()) play((cur + 1) % shown.size) })
-                  fitBtn = btn(modeNames[0]) {
+                  fitBtn = btn(modeNames[2]) {
                       mode = (mode + 1) % 3
                       pv.resizeMode = modes[mode]
                       fitBtn.text = modeNames[mode]
