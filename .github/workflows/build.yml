@@ -502,8 +502,7 @@ jobs:
                         }
                         }
                         } else {
-                        p.setMediaSource(source)
-                        }
+                  p.setMediaSource(source)
                         }
                   p.prepare()
                   p.playWhenReady = true
