@@ -179,8 +179,7 @@ jobs:
                       } else if (open && s.startsWith("#KODIPROP:")) {
                        val kv = s.removePrefix("#KODIPROP:")
                         if (kv.contains("license_type")) lic = kv.substringAfter("=").trim()
-                        if (kv.contains("license_key")) key = kv.substringAfter("license_key=").trim()
-                  }
+                        if (kv.contains("license_key")) key = kv.substringAfter("license_key=").trim()                
                   } else if (s.startsWith("http://") || s.startsWith("https://")) {
                       out.add(
                           Ch(
