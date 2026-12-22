@@ -261,6 +261,10 @@ jobs:
                   h1.textSize = 22f
                   h1.setTextColor(Color.WHITE)
                   top.addView(h1, LinearLayout.LayoutParams(0, wc, 1f))
+                 
+                  
+                  top.addView(btn("💾 Lưu DS") { saveList() })
+                  top.addView(btn("🗑 Xóa DS") { delList() })
                   top.addView(btn("Nạp M3U") { loadDialog() })
                   
                   listBox.addView(top)
@@ -404,8 +408,21 @@ jobs:
                   getSharedPreferences("p", 0).edit().putString("m3u", t).apply()
                   refresh()
                   toast("Đã nạp " + l.size + " kênh")
-              }
+                  }
+                  private fun saveList() {
+                  val t = getSharedPreferences("p", 0).getString("m3u", "") ?: ""
+                  if (t.isEmpty()) { toast("Chưa có danh sách để lưu"); return }
+                  getSharedPreferences("p", 0).edit().               putString("m3u_saved", t).apply()
+                toast("Đã lưu danh sách")
+                }
 
+private fun delList() {
+    getSharedPreferences("p", 0).edit().remove("m3u").remove("m3u_saved").apply()
+    all = emptyList()
+    grp = "Tất cả"
+    refresh()
+    toast("Đã xóa danh sách")
+}
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(rq: Int, rs: Int, d: Intent?) {
                   super.onActivityResult(rq, rs, d)
