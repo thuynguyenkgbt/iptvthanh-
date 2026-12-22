@@ -155,7 +155,8 @@ jobs:
               var lic: String? = null
               var key: String? = null
               var open = false
-              for (raw in t.lines()) {
+              val t2 = t.replace(" #KODIPROP:", "\n#KODIPROP:").replace(" #EXTVLCOPT:", "\n#EXTVLCOPT:").replace(" https://", "\nhttps://").replace(" http://", "\nhttp://")
+              for (raw in t2.lines()) {
                   val s = raw.trim()
                   if (s.startsWith("#EXTINF")) {
                       name = s.substringAfterLast(",").trim()
