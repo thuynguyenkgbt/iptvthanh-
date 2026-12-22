@@ -416,12 +416,12 @@ jobs:
                 toast("Đã lưu danh sách")
                 }
 
-                 private fun delList() {
-    getSharedPreferences("p", 0).edit().remove("m3u").remove("m3u_saved").apply()
-    all = emptyList()
-    grp = "Tất cả"
-    refresh()
-    toast("Đã xóa danh sách")
+                private fun delList() {
+                getSharedPreferences("p", 0).edit().remove("m3u").remove("m3u_saved").apply()
+                all = emptyList()
+                grp = "Tất cả"
+                refresh()
+                toast("Đã xóa danh sách")
                  }
               @Deprecated("Deprecated in Java")
               override fun onActivityResult(rq: Int, rs: Int, d: Intent?) {
