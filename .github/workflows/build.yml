@@ -58,6 +58,7 @@ jobs:
               }
               kotlinOptions {
                   jvmTarget = "17"
+                  freeCompilerArgs += listOf("-XXLanguage:+UnitConversionsOnArbitraryExpressions")
               }
           }
 
@@ -399,6 +400,7 @@ jobs:
           }
           EOF
           cat > src/main/java/com/dichpd/CaptureService.kt <<'EOF'
+          @file:Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
           package com.dichpd
 
           import android.app.Notification
@@ -669,10 +671,12 @@ jobs:
                   vd?.surface = reader.surface
                   ir?.close()
                   ir = reader
-                  val t = ov ?: return
-                  val lp = t.layoutParams as WindowManager.LayoutParams
-                  place(lp)
-                  wm.updateViewLayout(t, lp)
+                  val t = ov
+                  if (t != null) {
+                      val lp = t.layoutParams as WindowManager.LayoutParams
+                      place(lp)
+                      wm.updateViewLayout(t, lp)
+                  }
               }
 
               private val tick = object : Runnable {
@@ -690,7 +694,9 @@ jobs:
               private fun grab() {
                   if (busy) return
                   ensureSize()
-                  val img = ir?.acquireLatestImage() ?: return
+                  val reader = ir
+                  if (reader == null) return
+                  val img = reader.acquireLatestImage() ?: return
                   val pl = img.planes[0]
                   val rs = pl.rowStride
                   val ps = pl.pixelStride
@@ -704,7 +710,12 @@ jobs:
                   val crop = Bitmap.createBitmap(full, 0, y0, cw, hs)
                   full.recycle()
                   busy = true
-                  rec!!.process(InputImage.fromBitmap(crop, 0))
+                  val recognizer = rec
+                  if (recognizer == null) {
+                      busy = false
+                      return
+                  }
+                  recognizer.process(InputImage.fromBitmap(crop, 0))
                       .addOnSuccessListener { r ->
                           crop.recycle()
                           onText(r.text.replace("\n", " ").trim())
@@ -784,7 +795,10 @@ jobs:
               }
 
               private fun toast(t: String) {
-                  h.post { Toast.makeText(this, t, Toast.LENGTH_LONG).show() }
+                  h.post {
+                      Toast.makeText(this, t, Toast.LENGTH_LONG).show()
+                      Unit
+                  }
               }
 
               private fun startAudio() {
@@ -798,7 +812,8 @@ jobs:
                       stopSelf()
                       return
                   }
-                  val p = mp ?: return
+                  val p = mp
+                  if (p == null) return
                   val ar: AudioRecord
                   try {
                       val cfg = AudioPlaybackCaptureConfiguration.Builder(p)
@@ -944,11 +959,17 @@ jobs:
                   }
                   val cands = JSONObject(txt).optJSONArray("candidates")
                   if (cands == null || cands.length() == 0) return null
-                  val parts = cands.getJSONObject(0).optJSONObject("content")?.optJSONArray("parts") ?: return null
+                  val content = cands.getJSONObject(0).optJSONObject("content")
+                  if (content == null) return null
+                  val parts = content.optJSONArray("parts")
+                  if (parts == null) return null
                   val sb = StringBuilder()
-                  for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+                  for (i in 0 until parts.length()) {
+                      sb.append(parts.getJSONObject(i).optString("text"))
+                  }
                   val r = sb.toString().trim()
-                  return if (r.isEmpty() || r == "NONE") null else r
+                  if (r.isEmpty() || r == "NONE") return null
+                  return r
               }
 
               private fun transcribe(pcm: ByteArray): String? {
@@ -993,6 +1014,7 @@ jobs:
                       show(o)
                       h.removeCallbacks(hideR)
                       h.postDelayed(hideR, chunk * 1000L + 3000L)
+                      Unit
                   }
                   if (langHint.isNotEmpty()) {
                       trText(t, langHint, done)
@@ -1004,7 +1026,8 @@ jobs:
               }
 
               private fun show(s: String) {
-                  val t = ov ?: return
+                  val t = ov
+                  if (t == null) return
                   if (s.isEmpty()) {
                       t.visibility = View.GONE
                       return
@@ -1031,12 +1054,16 @@ jobs:
                   running = false
                   h.removeCallbacksAndMessages(null)
                   try {
-                      ov?.let { wm.removeView(it) }
+                      val t = ov
+                      if (t != null) wm.removeView(t)
                   } catch (e: Exception) {
                   }
                   try {
-                      audio?.stop()
-                      audio?.release()
+                      val a = audio
+                      if (a != null) {
+                          a.stop()
+                          a.release()
+                      }
                   } catch (e: Exception) {
                   }
                   exec.shutdownNow()
